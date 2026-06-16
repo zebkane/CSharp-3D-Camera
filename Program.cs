@@ -73,10 +73,15 @@ class Renderer(Camera camera, int windowWidth, int windowHeight)
 
   public void RenderVertices(Camera camera, float[][] vertices, float vertexSize)
   {
+    const float near = 0.1f;
+
     for (int i = 0; i < vertices.Length; i++)
     {
       float[] vertex = vertices[i];
       float[] cameraVertex = camera.VertexToCameraVertex(vertex);
+
+      if (cameraVertex[2] <= near) continue;
+
       float[] projectedVertex = ProjectVertex(cameraVertex);
       float[] viewportVertex = VertexToViewportVertex(projectedVertex);
       Raylib.DrawRectangle((int)viewportVertex[0], (int)viewportVertex[1], (int)vertexSize, (int)vertexSize, Color.Black);
@@ -85,6 +90,8 @@ class Renderer(Camera camera, int windowWidth, int windowHeight)
 
   public void RenderEdges(Camera camera, int[][] edges, float[][] vertices)
   {
+    const float near = 0.1f;
+
     for (int i = 0; i < edges.Length; i++)
     {
       int[] edge = edges[i];
@@ -94,6 +101,14 @@ class Renderer(Camera camera, int windowWidth, int windowHeight)
       float[] cameraStartVertex = camera.VertexToCameraVertex(startVertex);
       float[] cameraEndVertex = camera.VertexToCameraVertex(endVertex);
 
+      bool startVisible = cameraStartVertex[2] >= near;
+      bool endVisible = cameraEndVertex[2] >= near;
+
+      if (!startVisible && !endVisible) continue;
+
+      if (!startVisible) cameraStartVertex = ClipToNear(cameraStartVertex, cameraEndVertex, near);
+      else if (!endVisible) cameraEndVertex = ClipToNear(cameraEndVertex, cameraStartVertex, near);
+
       float[] projectedStartVertex = ProjectVertex(cameraStartVertex);
       float[] projectedEndVertex = ProjectVertex(cameraEndVertex);
 
@@ -102,6 +117,16 @@ class Renderer(Camera camera, int windowWidth, int windowHeight)
 
       Raylib.DrawLine((int)viewportStartVertex[0], (int)viewportStartVertex[1], (int)viewportEndVertex[0], (int)viewportEndVertex[1], Color.Black);
     }
+  }
+
+  private static float[] ClipToNear(float[] behind, float[] inFront, float near)
+  {
+    float t = (near - behind[2]) / (inFront[2] - behind[2]);
+    return [
+        behind[0] + t * (inFront[0] - behind[0]),
+        behind[1] + t * (inFront[1] - behind[1]),
+        near
+    ];
   }
 }
 

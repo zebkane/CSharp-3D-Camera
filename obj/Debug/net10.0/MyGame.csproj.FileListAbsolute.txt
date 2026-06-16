@@ -20,3 +20,4 @@
 /Users/zebkane/Documents/C# Projects/MyGame/obj/Debug/net10.0/MyGame.pdb
 /Users/zebkane/Documents/C# Projects/MyGame/obj/Debug/net10.0/MyGame.genruntimeconfig.cache
 /Users/zebkane/Documents/C# Projects/MyGame/obj/Debug/net10.0/ref/MyGame.dll
+/Users/zebkane/Documents/C# Projects/MyGame/obj/Debug/net10.0/MyGame.sourcelink.json
